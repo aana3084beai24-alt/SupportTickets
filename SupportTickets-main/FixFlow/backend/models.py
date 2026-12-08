@@ -150,6 +150,7 @@ class EmployeeCategory(Base):
     )
 
 
+
 class Ticket(Base):
     __tablename__ = "tickets"
 
@@ -170,6 +171,13 @@ class Ticket(Base):
 
     body: Mapped[str] = mapped_column(
         Text
+    )
+
+    # Email of the customer who submitted the ticket
+    customer_email: Mapped[Optional[str]] = mapped_column(
+        String(255),
+        nullable=True,
+        index=True,
     )
 
     status: Mapped[TicketStatus] = mapped_column(
