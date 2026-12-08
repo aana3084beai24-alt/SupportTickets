@@ -771,26 +771,6 @@ def answer_question(
     top_k: int = TOP_K,
     **kwargs,
 ) -> dict:
-    """
-    Retrieve tenant-scoped context and generate an answer.
-
-    Optional keyword arguments:
-        retrieval_query  text used for the search (defaults to query)
-        min_score        override the retrieval score threshold
-        domain           optional support domain hint for the prompt
-        company_name     name used in the prompt (defaults to "the company")
-        verify_evidence  if True, run the evidence check on the answer
-
-    Returns:
-        {
-            "answer": str,
-            "insufficient_evidence": bool,
-            "citations": list
-        }
-
-    Citation/source metadata is separate from the answer text.
-    """
-
     if not query or not str(query).strip():
         return {
             "answer": "Please enter a question.",

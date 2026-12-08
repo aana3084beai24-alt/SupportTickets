@@ -30,7 +30,6 @@ CATEGORY_NAMES = {
 
 def predict_category(text: str):
     prediction = model.predict([text])[0]
-
     return {
         "category_id": prediction,
         "category_name": CATEGORY_NAMES[prediction]
