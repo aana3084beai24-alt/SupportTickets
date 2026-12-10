@@ -110,4 +110,8 @@ uvicorn==0.54.0
 watchfiles==1.3.0
 websockets==15.0.1
 yarl==1.25.1
+<<<<<<< HEAD
 httpx
+=======
+httpx
+>>>>>>> f8ef824 (Updated email service from smtp to https and also updated the dockerfile and requirements of docker)

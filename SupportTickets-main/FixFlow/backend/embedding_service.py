@@ -3,7 +3,6 @@ from sentence_transformers import SentenceTransformer
 DEFAULT_MODEL = "sentence-transformers/all-mpnet-base-v2"
 
 class EmbeddingService:
-
     def __init__(self):
         self._models = {}
 
