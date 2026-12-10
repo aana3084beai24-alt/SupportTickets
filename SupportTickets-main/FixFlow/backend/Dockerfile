@@ -1,4 +1,3 @@
-
 FROM python:3.13-slim
 
 WORKDIR /app
@@ -15,11 +14,12 @@ RUN pip install --retries 10 --timeout 120 torch==2.14.1 \
 # Install application dependencies
 COPY requirements-docker.txt .
 
-RUN pip install -r requirements-docker.txt
+# Remove UTF-8 BOM and exclude Windows-only dependency
+RUN python -c "from pathlib import Path; p=Path('requirements.txt'); lines=p.read_text(encoding='utf-16').splitlines(); Path('/tmp/requirements.txt').write_text('\n'.join(line for line in lines if not line.strip().lower().startswith('pywin32=='))+'\n', encoding='utf-8')" && pip install --no-cache-dir -r /tmp/requirements.txt
 
-# Copy application source and model artifacts
 COPY . .
 
 EXPOSE 8000
+EXPOSE 10000
 
-CMD ["sh", "-c", "alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port ${PORT:-10000}"]
