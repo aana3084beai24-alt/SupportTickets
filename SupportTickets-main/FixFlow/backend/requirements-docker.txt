@@ -38,4 +38,4 @@ pymupdf==1.28.2
 beautifulsoup4==4.15.0
 python-docx==1.2.0
 gradio_client==2.7.2
-httpx
+httpsx

@@ -209,7 +209,6 @@ function TicketTable({
             <th>Title</th>
             <th>Submitted by</th>
             <th>Status</th>
-            <th>Priority</th>
             <th>Category</th>
             <th>Sentiment</th>
             {showAssignee && <th>Assigned to</th>}
@@ -265,7 +264,6 @@ function TicketTable({
                     <small className="fx-muted">Saving…</small>
                   )}
                 </td>
-                <td>{ticket.priority || "Normal"}</td>
                 <td>{formatLabel(ticket.category)}</td>
                 <td>
                   <span
@@ -320,9 +318,9 @@ function TicketTable({
 function TicketDetails({
   ticket,
   onClose,
-  onSendReply,
   canDelete,
   onDelete,
+  onSendReply,
   deletingId,
   aiResult,
   aiLoading,
@@ -358,9 +356,9 @@ async function handleReplySubmit(event) {
   } catch (err) {
     setReplyError(err.message || "Unable to send your reply.");
   } finally {
-    setSendingReply(false);
+      setSendingReply(false);
+    }
   }
-}
   if (!ticket) {
     return (
       <section className="fx-panel">
@@ -419,10 +417,7 @@ async function handleReplySubmit(event) {
           <span className="fx-detail-label">Status</span>
           <p>{ticket.status || "Unknown"}</p>
         </div>
-        <div>
-          <span className="fx-detail-label">Priority</span>
-          <p>{ticket.priority || "Normal"}</p>
-        </div>
+
         <div>
           <span className="fx-detail-label">Category</span>
           <p>{formatLabel(ticket.category)}</p>
@@ -441,13 +436,6 @@ async function handleReplySubmit(event) {
           <span className="fx-detail-label">Created</span>
           <p>{formatDate(ticket.created_at)}</p>
         </div>
-      </div>
-
-      <div className="fx-description-section">
-        <span className="fx-detail-label">Description</span>
-        <p className="fx-ticket-description">
-          {description || "No description was returned by the ticket API."}
-        </p>
       </div>
 
       {ticket.status !== "auto_answered" && ticket.customer_email && (
@@ -497,10 +485,16 @@ async function handleReplySubmit(event) {
         disabled={sendingReply || !replyText.trim()}
       >
         {sendingReply ? "Sending reply..." : "Send Reply"}
-      </button>
-    </form>
-  </div>
-)}
+        </button>
+      </form>
+    </div>
+  )}
+      <div className="fx-description-section">
+        <span className="fx-detail-label">Description</span>
+        <p className="fx-ticket-description">
+          {description || "No description was returned by the ticket API."}
+        </p>
+      </div>
 
       {ticket.status === "auto_answered" && ticket.reply && (
         <div className="fx-ai-result">
@@ -1026,7 +1020,7 @@ export default function Dashboard({ onNavigate }) {
       setError(err.message || "Unable to load dashboard.");
 
       if (!localStorage.getItem("access_token")) {
-        onNavigate?.("/login");
+        onNavigate?.("/login",true);
       }
     } finally {
       setLoading(false);
@@ -1232,7 +1226,7 @@ export default function Dashboard({ onNavigate }) {
       setError("Cannot delete this invitation because its ID is missing.");
       return;
     }
-
+  
     const email = invitation.email || "this invitation";
     const confirmed = window.confirm(
       `Delete the invitation for ${email}? This action cannot be undone.`
@@ -1366,8 +1360,6 @@ export default function Dashboard({ onNavigate }) {
       setAiLoading(false);
     }
   }
-
-
   async function handleSendReply(ticket, replyText) {
   if (!ticket) {
     throw new Error("No ticket selected.");
@@ -1401,9 +1393,7 @@ export default function Dashboard({ onNavigate }) {
   );
 
   return result;
-} 
-
-
+}
   function selectTicket(ticket) {
     setSelectedTicket(ticket);
     setActiveTab("tickets");
@@ -1420,7 +1410,7 @@ export default function Dashboard({ onNavigate }) {
     localStorage.removeItem("access_token");
     localStorage.removeItem("token_type");
     localStorage.removeItem("user");
-    onNavigate?.("/login");
+    onNavigate?.("/login", true);
   }
 
   if (loading) {
@@ -1460,20 +1450,19 @@ export default function Dashboard({ onNavigate }) {
 
   const employeeNames = buildEmployeeNames(employees);
   const showAssignee = role === "admin";
-
   const openCount = tickets.filter(
     (ticket) =>
-      !["closed", "resolved"].includes(
+      !["closed", "resolved", "auto_answered"].includes(
         String(ticket.status || "").toLowerCase()
       )
   ).length;
 
+  const resolvedCount = tickets.filter(
+  (ticket) => ["closed", "resolved", "auto_answered"].includes(
+        String(ticket.status || "").toLowerCase()
+      )
+).length;
   // Backend priorities include "Critical", so count both urgent and critical.
-  const urgentCount = tickets.filter((ticket) =>
-    ["urgent", "critical"].includes(
-      String(ticket.priority || "").toLowerCase()
-    )
-  ).length;
 
   return (
     <main className="fx-dashboard">
@@ -1481,7 +1470,7 @@ export default function Dashboard({ onNavigate }) {
         <button
           className="fx-brand"
           type="button"
-          onClick={() => onNavigate?.("/")}
+          onClick={() => setActiveTab("overview")}
           aria-label="Go to FixFlow homepage"
         >
           <span className="fx-brand-mark">F</span>
@@ -1715,9 +1704,9 @@ export default function Dashboard({ onNavigate }) {
                       description="Tickets not closed or resolved"
                     />
                     <StatCard
-                      label="Urgent tickets"
-                      value={urgentCount}
-                      description="Tickets with urgent or critical priority"
+                      label="Resolved Tickets"
+                      value={resolvedCount}
+                      description="Successfully resolved customer issues"
                     />
                   </>
                 )}
@@ -2171,3 +2160,4 @@ export default function Dashboard({ onNavigate }) {
     </main>
   );
 }
+    
